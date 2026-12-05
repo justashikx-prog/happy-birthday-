@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Happy Birthday 🌸</title>
+<style>
+:root{--bg1:#ffe3ee;--bg2:#ffc2d9;--ink:#4a1d3a;--soft:#8a4a6b;--card:rgba(255,255,255,.75);--accent:#e0457b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg1:#1b1030;--bg2:#3b1d4a;--ink:#fff4f8;--soft:#f6c8dc;--card:rgba(255,255,255,.1);--accent:#ff8fb8}}
+:root[data-theme="dark"]{--bg1:#1b1030;--bg2:#3b1d4a;--ink:#fff4f8;--soft:#f6c8dc;--card:rgba(255,255,255,.1);--accent:#ff8fb8}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(160deg,var(--bg1),var(--bg2));color:var(--ink);font-family:Georgia,"Times New Roman",serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+.stage{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;pointer-events:none}
+h1{font-size:clamp(2rem,8vw,3.6rem);margin:0 0 6px;font-weight:normal;letter-spacing:.02em}
+.name{font-size:clamp(1.4rem,6vw,2.4rem);color:var(--accent);font-style:italic;margin:0 0 18px}
+.sub{color:var(--soft);margin:0 0 22px;font-size:1rem}
+button{pointer-events:auto;font:inherit;font-size:1.05rem;color:#fff;background:var(--accent);border:0;border-radius:999px;padding:12px 26px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.letter{pointer-events:auto;display:none;max-width:460px;max-height:62vh;overflow-y:auto;background:var(--card);backdrop-filter:blur(8px);border-radius:18px;padding:22px 24px;text-align:left;line-height:1.6;box-shadow:0 10px 40px rgba(0,0,0,.2)}
+.letter p{margin:0 0 12px;opacity:0;transform:translateY(8px);transition:opacity .8s,transform .8s}
+.letter p.in{opacity:1;transform:none}
+.sig{text-align:right;color:var(--accent);font-style:italic}
+@media (min-width:700px){.letter{max-width:620px;font-size:1.25rem;padding:30px 34px}.sub{font-size:1.2rem}button{font-size:1.2rem;padding:14px 32px}}
+.hint{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));text-align:center;color:var(--soft);font-size:.9rem;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="stage">
+  <div id="hero">
+    <h1>Happy Birthday</h1>
+    <p class="name" id="nm"></p>
+    <p class="sub" id="sub"></p>
+    <button id="open">Open your letter 💌</button>
+  </div>
+  <div class="letter" id="letter"></div>
+</div>
+<div class="hint">Tap anywhere to grow a flower 🌷</div>
+<script>
+// ====== EDIT THESE ======
+var CONFIG = {
+  name: "Manaal",
+  from: "Ashik",
+  subtitle: "Almost 7,000 km apart, but under the same sky.",
+  reasons: [
+    "The way you motivate me to think big and keep going",
+    "Your cute chubby face that makes me smile",
+    "Your pretty face, the most beautiful one I know",
+    "Your voice, which makes my whole day better",
+    "And the day we finally meet, which I am counting down to"
+  ],
+  lines: [
+    "Happy birthday, my love. Today I wish I could be right next to you.",
+    "We are almost 7,000 km apart, but you are never far from my heart.",
+    "You motivate me to think big and work harder every day. Thank you for believing in me, even from so far away.",
+    "I know this distance is hard, but it won’t be forever. There will be a day when we meet, and I will hold you and give you real flowers.",
+    "Until then, here is a little garden made just for you."
+  ]
+};
+// ========================
+document.getElementById('nm').textContent = CONFIG.name;
+document.getElementById('sub').textContent = CONFIG.subtitle;
+var cv = document.getElementById('c'), ctx = cv.getContext('2d'), W, H, dpr;
+function size(){ dpr = window.devicePixelRatio || 1; W = innerWidth; H = innerHeight; cv.width = W*dpr; cv.height = H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); }
+size(); addEventListener('resize', size);
+var flowers = [], petals = [];
+var hues = [330, 345, 5, 20, 280, 300, 50];
+function plant(x, y){
+  flowers.push({x:x, y:y, g:0, hue:hues[Math.floor(Math.random()*hues.length)], n:6+Math.floor(Math.random()*4), r:(16+Math.random()*14)*Math.min(1.8,Math.max(1,Math.min(W,H)/420)), ph:Math.random()*6.28});
+}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  var t = Date.now()/1000;
+  flowers.forEach(function(f){
+    f.g = Math.min(f.g + 0.012, 2);
+    var sp = Math.min(f.g,1), bp = Math.max(0, f.g-1);
+    var sway = Math.sin(t*1.2 + f.ph)*6;
+    var tx = f.x + sway*sp, ty = H - (H - f.y)*sp;
+    ctx.strokeStyle = '#4caf50'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(f.x, H); ctx.quadraticCurveTo(f.x - sway, (H+ty)/2, tx, ty); ctx.stroke();
+    if (bp > 0){
+      var e = 1 - Math.pow(1-bp, 3), r = f.r*e;
+      ctx.save(); ctx.translate(tx, ty); ctx.rotate(Math.sin(t+f.ph)*0.1);
+      for (var i=0;i<f.n;i++){
+        ctx.save(); ctx.rotate(i*6.2832/f.n);
+        ctx.fillStyle = 'hsl('+f.hue+',85%,'+(68+i%2*6)+'%)';
+        ctx.beginPath(); ctx.ellipse(0,-r*0.9,r*0.4,r*0.95,0,0,6.2832); ctx.fill(); ctx.restore();
+      }
+      ctx.fillStyle = '#ffd54f'; ctx.beginPath(); ctx.arc(0,0,r*0.35,0,6.2832); ctx.fill(); ctx.restore();
+    }
+  });
+  petals.forEach(function(p){
+    p.y += p.v; p.x += Math.sin(t*2 + p.s)*0.6; p.a += 0.03;
+    ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.a); ctx.fillStyle = 'hsla('+p.h+',85%,75%,.8)';
+    ctx.beginPath(); ctx.ellipse(0,0,4,7,0,0,6.2832); ctx.fill(); ctx.restore();
+    if (p.y > H+10){ p.y = -10; p.x = Math.random()*W; }
+  });
+  requestAnimationFrame(draw);
+}
+for (var i=0;i<22;i++) petals.push({x:Math.random()*W,y:Math.random()*H,v:0.5+Math.random()*0.8,s:Math.random()*6,a:0,h:hues[i%hues.length]});
+for (var j=0;j<6;j++) setTimeout(function(){ plant(W*(0.08+Math.random()*0.84), H*(0.55+Math.random()*0.3)); }, 400*j);
+draw();
+addEventListener('pointerdown', function(e){
+  if (e.target.closest && e.target.closest('button,.letter')) return;
+  if (flowers.length > 60) flowers.shift();
+  plant(e.clientX, Math.min(e.clientY, H-40));
+});
+document.getElementById('open').addEventListener('click', function(){
+  document.getElementById('hero').style.display = 'none';
+  var L = document.getElementById('letter'); L.style.display = 'block';
+  var html = '<p>Dear ' + CONFIG.name + ',</p>';
+  CONFIG.lines.forEach(function(l){ html += '<p>' + l + '</p>'; });
+  html += '<p class="sig">Yours always,<br>' + CONFIG.from + ' 🌹</p>';
+  html += '<p style="text-align:center"><button id="more">Things I love about you ✨</button></p>';
+  L.innerHTML = html;
+  document.getElementById('more').onclick = function(){
+    var h = '<p>Things I love about you, ' + CONFIG.name + ':</p>';
+    CONFIG.reasons.forEach(function(r){ h += '<p>🌸 ' + r + '</p>'; });
+    h += '<p class="sig">Happy birthday, ' + CONFIG.name + ' 💖</p>';
+    L.innerHTML = h; L.scrollTop = 0;
+    Array.prototype.forEach.call(L.querySelectorAll('p'), function(p, k){ setTimeout(function(){ p.classList.add('in'); }, 200 + k*700); });
+    for (var k=0;k<10;k++) setTimeout(function(){ plant(Math.random()*W, H*(0.3+Math.random()*0.55)); }, 150*k);
+  };
+  Array.prototype.forEach.call(L.querySelectorAll('p'), function(p, k){ setTimeout(function(){ p.classList.add('in'); }, 300 + k*900); });
+  for (var k=0;k<8;k++) setTimeout(function(){ plant(Math.random()*W, H*(0.35+Math.random()*0.5)); }, 200*k);
+});
+</script>
+</body>
+</html>
